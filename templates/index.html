@@ -46,7 +46,9 @@ async function searchTasks() {
     const res = await fetch(`/api/tasks/search?q=${encodeURIComponent(q)}`);
     render(await res.json());
 }
-
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function render(tasks) {
     const list = document.getElementById('taskList');
     list.innerHTML = '';
@@ -55,7 +57,7 @@ function render(tasks) {
         li.className = 'task' + (t.completed ? ' completed' : '');
         // BUG 9: XSS — пользовательские данные вставляются без экранирования
         li.innerHTML = `
-            <div><strong>${t.title}</strong> — ${t.description}</div>
+            <div><strong>${esc(t.title)}</strong> — ${esc(t.description)}</div>
             <div>
                 <button onclick="toggle(${t.id}, ${t.completed})">${t.completed ? 'Вернуть' : 'Готово'}</button>
                 <button onclick="del(${t.id})">Удалить</button>
